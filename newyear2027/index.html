@@ -93,6 +93,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;letter-spacing:.2em;pa
 <div class="ttl"><b>跨年問題卡</b><small>問いのカード · 2026 → 2027</small></div>
 </header>
 <div class="bar" id="bar">
+<button class="fs" id="gp">12 顆葡萄</button>
 <button class="fs" id="fs">全螢幕</button>
 <button class="draw" id="draw">洗牌抽三張</button>
 <div class="rnd">下一輪 <button id="rm" aria-label="上一輪">‹</button> 第 <b id="rd">1</b> 輪 <button id="rp" aria-label="下一輪">›</button></div>
@@ -106,6 +107,12 @@ footer{text-align:center;color:var(--soft);font-size:13px;letter-spacing:.2em;pa
 <div class="three" id="three"></div>
 <div class="msg" id="msg">シャッフル中…</div>
 <button class="again" id="again" hidden>重新洗牌</button>
+</div></div>
+<div class="sh" id="gv"><div>
+<div class="msg" style="margin:0 0 18px">las doce uvas · 跟著鐘聲吃一顆</div>
+<div id="gr" style="display:grid;grid-template-columns:repeat(6,48px);gap:12px;justify-content:center"></div>
+<div id="gc" style="font-size:72px;margin-top:18px;color:var(--shu)">準備</div>
+<button class="again" id="gs">開始</button> <button class="again" id="gx">回首頁</button>
 </div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="問題卡">
 <div>
@@ -202,6 +209,12 @@ $("rm").onclick=()=>{R=Math.max(1,R-1);saveR();rd()};$("rp").onclick=()=>{R++;sa
 $("ov").onclick=e=>{if(e.target===$("ov"))close()};
 $("sh").onclick=e=>{if(e.target===$("sh"))close()};
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+
+{const gr=$("gr");let gt;const draw=k=>{gr.innerHTML=Array.from({length:12},(_,i)=>`<span style="width:48px;height:48px;border-radius:50%;border:1.5px solid #7a9a5a;background:${i<k?"#9dbb72":"transparent"};transition:background .3s"></span>`).join("")};
+const stop=()=>{clearInterval(gt)};
+$("gp").onclick=()=>{stop();draw(0);$("gc").textContent="準備";$("gv").classList.add("on")};
+$("gx").onclick=()=>{stop();$("gv").classList.remove("on")};
+$("gs").onclick=()=>{stop();let k=0;draw(0);$("gc").textContent="1";draw(1);k=1;gt=setInterval(()=>{k++;if(k>12){stop();$("gc").textContent="新年快樂！";return}draw(k);$("gc").textContent=k},3000)};}
 render();
 (async()=>{try{
 const r=await window.claude?.use?.("room");if(!r)return;room=r;
