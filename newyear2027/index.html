@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 跨年問題卡</title>
+<meta name="claude:search" content="一副 100 張的跨年問題卡牌，給 2026 到 2027 跨年夜大家輪流翻牌聊天用。點一張蓋著的卡就會放大並翻面，看到一個問題；也可以按洗牌，看完洗牌動畫後從自動發出的三張裡挑一張。每一輪的三張牌是固定的，大家用各自的手機打開、對到同一輪，就會抽到一樣的三張。白色和紙感、明朝體的日系文青風格，分成回顧、願望、自己、大家、好玩五類。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&family=Noto+Serif+TC:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbfaf6;--paper:#ffffff;--ink:#2e2c29;--soft:#8a857c;--line:#e4e0d6;--shu:#c4553b;--mist:#eef0ec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Old Mincho","Noto Serif TC",serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--shu);outline-offset:3px}
+header{max-width:1100px;margin:0 auto;padding:48px 20px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:end}
+.yr{font-size:clamp(64px,14vw,128px);line-height:.9;letter-spacing:.02em;font-weight:400;margin:0}
+.yr span{color:var(--shu)}
+.ttl{padding-bottom:10px}
+.ttl b{display:block;font-weight:500;font-size:22px;letter-spacing:.2em}
+.ttl small{color:var(--soft);letter-spacing:.12em;font-size:14px}
+.bar{max-width:1100px;margin:0 auto;padding:10px 20px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;letter-spacing:.06em}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.draw{margin-left:auto;background:var(--shu);color:#fff;border:0;border-radius:999px;padding:10px 22px;min-height:44px;letter-spacing:.15em}
+.rnd{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);letter-spacing:.08em}
+.rnd b{color:var(--ink);font-size:18px;font-weight:400;min-width:1.5em;text-align:center}
+.rnd button{width:40px;height:40px;border:1px solid var(--line);background:var(--paper);border-radius:50%;font-size:18px;line-height:1}
+.count{width:100%;color:var(--soft);font-size:13px;letter-spacing:.08em}
+.count button{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:13px;padding:4px}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px}
+.back{position:relative;aspect-ratio:5/7;border:0;background:var(--paper);border-radius:6px;box-shadow:0 1px 2px rgba(60,50,30,.08),0 6px 18px rgba(60,50,30,.06);display:grid;place-items:center;padding:0;transition:transform .2s,opacity .3s}
+.back::before{content:"";position:absolute;inset:7px;border:1px solid var(--line);border-radius:3px}
+.back:hover{transform:translateY(-3px)}
+.back .n{font-size:28px;line-height:1}
+.back .k{position:absolute;bottom:14px;font-size:11px;color:var(--soft);letter-spacing:.2em}
+.back .t{position:absolute;top:13px;font-size:10px;color:var(--shu);letter-spacing:.25em}
+.back.seen{opacity:.38}
+.back.seen::after{content:"済";position:absolute;top:10px;right:12px;font-size:11px;color:var(--shu);border:1px solid var(--shu);border-radius:50%;width:20px;height:20px;line-height:18px}
+.ov{position:fixed;inset:0;background:rgba(251,250,246,.86);backdrop-filter:blur(6px);display:none;place-items:center;padding:20px;z-index:9}
+.ov.on{display:grid}
+.stage{width:min(88vw,380px);perspective:1400px}
+.card{position:relative;aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border-radius:10px;box-shadow:0 2px 4px rgba(60,50,30,.08),0 24px 60px rgba(60,50,30,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 30px}
+.face::before{content:"";position:absolute;inset:12px;border:1px solid var(--line);border-radius:5px;pointer-events:none}
+.f-back .big{font-size:84px;line-height:1}
+.f-back .yr2{position:absolute;top:30px;color:var(--shu);letter-spacing:.4em;font-size:13px}
+.f-back .hint{position:absolute;bottom:30px;color:var(--soft);font-size:13px;letter-spacing:.2em}
+.f-front{transform:rotateY(180deg);justify-content:space-between}
+.cat{text-align:center;color:var(--soft);font-size:13px;letter-spacing:.25em}
+.cat i{display:block;font-style:normal;color:var(--shu);font-size:12px;letter-spacing:.3em}
+.q{font-family:"Noto Serif TC","Zen Old Mincho",serif;font-weight:500;font-size:clamp(20px,5.6vw,25px);line-height:1.75;text-align:center;letter-spacing:.05em;margin:0}
+.foot{width:100%;display:flex;justify-content:space-between;color:var(--soft);font-size:12px;letter-spacing:.15em}
+.ctl{display:flex;gap:10px;justify-content:center;margin-top:22px}
+.ctl button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 22px;min-height:44px;letter-spacing:.12em}
+.ctl .nx{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sh{position:fixed;inset:0;background:rgba(251,250,246,.92);backdrop-filter:blur(6px);display:none;place-items:center;padding:20px;z-index:8;text-align:center}
+.sh.on{display:grid}
+.deck{position:relative;width:150px;aspect-ratio:5/7;margin:0 auto}
+.mini{position:absolute;inset:0;background:var(--paper);border-radius:8px;box-shadow:0 2px 6px rgba(60,50,30,.12);display:grid;place-items:center;color:var(--shu);font-size:13px;letter-spacing:.35em}
+.mini::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:4px}
+.deck.go .mini{animation:rif .5s ease-in-out infinite alternate}
+@keyframes rif{0%{transform:translateX(0) rotate(0)}100%{transform:translateX(var(--x)) rotate(var(--r))}}
+.msg{margin-top:26px;color:var(--soft);letter-spacing:.3em;font-size:14px}
+.three{display:none;grid-template-columns:repeat(3,minmax(0,150px));gap:clamp(10px,3vw,24px);justify-content:center}
+.three.on{display:grid}
+.pick{position:relative;aspect-ratio:5/7;border:0;background:var(--paper);border-radius:8px;box-shadow:0 2px 4px rgba(60,50,30,.08),0 14px 36px rgba(60,50,30,.12);display:grid;place-items:center;padding:0;animation:deal .6s cubic-bezier(.2,.7,.2,1) backwards;transition:transform .2s}
+.pick::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:4px}
+.pick:hover{transform:translateY(-6px)}
+.pick .t{position:absolute;top:16px;font-size:11px;color:var(--shu);letter-spacing:.3em}
+.pick .n{font-size:clamp(26px,7vw,40px)}
+.pick .k{position:absolute;bottom:16px;font-size:11px;color:var(--soft);letter-spacing:.2em}
+@keyframes deal{from{transform:translateY(40px) scale(.7);opacity:0}}
+.again{margin-top:22px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 22px;min-height:44px;letter-spacing:.12em}
+@media(prefers-reduced-motion:reduce){.deck.go .mini,.pick{animation:none}}
+.fs{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 16px;min-height:40px;font-size:14px;letter-spacing:.1em}
+@media(min-width:1000px){.stage{width:min(56vh,560px)}.q{font-size:clamp(26px,2.6vw,38px)}.f-back .big{font-size:120px}.cat{font-size:16px}.three{grid-template-columns:repeat(3,minmax(0,min(24vw,300px)))}.pick .n{font-size:64px}.msg{font-size:18px}.ctl button{font-size:18px;padding:12px 30px}}
+.all{position:absolute;top:26px;right:26px;width:58px;height:58px;border:1.5px solid var(--shu);color:var(--shu);border-radius:50%;display:none;place-items:center;text-align:center;font-size:13px;line-height:1.25;letter-spacing:.1em;transform:rotate(-12deg)}
+.f-front.allc{background:#fdf3ef}
+.f-front.allc::before{border-color:var(--shu);border-style:double;border-width:3px}
+.f-front.allc .q{color:#8f2f1c}
+.f-front.allc .all{width:72px;height:72px;font-size:15px;border-width:2px;box-shadow:inset 0 0 0 3px #fdf3ef,inset 0 0 0 4px var(--shu)}
+footer{text-align:center;color:var(--soft);font-size:13px;letter-spacing:.2em;padding:0 20px 40px}
+@media(max-width:600px){header{padding-top:32px;gap:4px 14px}main{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.back .n{font-size:22px}.back .k,.back .t{display:none}.draw{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.card,.back{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1 class="yr">20<span>27</span></h1>
+<div class="ttl"><b>跨年問題卡</b><small>問いのカード · 2026 → 2027</small></div>
+</header>
+<div class="bar" id="bar">
+<button class="fs" id="fs">全螢幕</button>
+<button class="draw" id="draw">洗牌抽三張</button>
+<div class="rnd">下一輪 <button id="rm" aria-label="上一輪">‹</button> 第 <b id="rd">1</b> 輪 <button id="rp" aria-label="下一輪">›</button></div>
+<div class="count" id="count"></div>
+</div>
+<main id="grid"></main>
+<footer>良いお年を · 新年快樂</footer>
+
+<div class="sh" id="sh"><div>
+<div class="deck" id="deck"></div>
+<div class="three" id="three"></div>
+<div class="msg" id="msg">シャッフル中…</div>
+<button class="again" id="again" hidden>重新洗牌</button>
+</div></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="問題卡">
+<div>
+<div class="stage"><div class="card" id="card" tabindex="0">
+<div class="face f-back" id="fb"><div class="yr2">2027</div><div class="big" id="bn"></div><div class="hint">點一下翻開</div></div>
+<div class="face f-front" id="ff"><div class="cat" id="cat"></div><div class="all" id="all">全員<br>回答</div><p class="q" id="q"></p><div class="foot"><span id="fn"></span><span>2026 → 2027</span></div></div>
+</div></div>
+<div class="ctl"><button id="close">回首頁</button><button class="nx" id="next">下一張</button></div>
+</div>
+</div>
+
+<script>
+{
+const C=[
+{k:"回顧",j:"振り返り",q:["2026 年用一個字形容，你會選哪個字？","今年最常說的一句話是什麼？","2026 年最讓你驕傲的一件小事？","今年最近一次哭，是為了什麼？","今年最值得的一筆花費是什麼？","今年最後悔沒做的一件事？","今年認識的新朋友裡，印象最深的是誰？","今年去過最喜歡的一個地方？","打開相簿，給大家看你今年最喜歡的一張照片。","今年單曲循環最多次的歌？","2026 年學會的一個新技能？","今年最勇敢的一個決定是什麼？","今年最好笑的一個瞬間？","今年，你放下了什麼？","如果 2026 年是一部電影，片名叫什麼？","今年最想感謝的一個人，想對那個人說什麼？","今年吃過最難忘的一餐？","今年改掉了哪個壞習慣？或是又養成了哪個？","今年讓你改變想法的一件事？","用三個 emoji 總結你的 2026。"]},
+{k:"願望",j:"願い",q:["2027 年用一個字當目標，你選哪個字？","2027 年一定要去的一個地方？","2027 年想學會的一件事？","明年的今天，你希望自己在做什麼？","2027 年想戒掉什麼？","2027 年，想用什麼方式對自己更好一點？","如果 2027 只能完成一個願望，會是什麼？","2027 年想見、但很久沒見的人？","2027 年想讀完的一本書，或看完的一部劇？","2027 年想為了什麼事存錢？","2027 年想挑戰一件有點可怕的事，會是什麼？","2027 年想開始的一個新習慣？","給 2027 年 12 月 31 日的自己一句話。","2027 年想多花時間在哪件事上？","2027 年想少花時間在哪件事上？","2027 年最期待的一天是哪天？為什麼？","2027 年想為身邊的人做什麼？","如果 2027 年有一首主題曲，你選哪首？","2027 年想送給自己的一份禮物？","2027 年最想跟在座的誰一起做什麼？"]},
+{k:"自己",j:"自分",q:["最近讓你覺得「活著真好」的瞬間是什麼？","你覺得自己最被低估的優點是什麼？","小時候的夢想是什麼？現在還記得嗎？","壓力大的時候，你都怎麼讓自己好起來？","一個人的時候，最喜歡做什麼？","最近一次真心大笑，是什麼時候？","如果可以跟十年前的自己說一句話？","你心中「好的生活」長什麼樣子？","一件一直想做、但還沒開始的事？","最近最常想的一件事是什麼？","你最喜歡自己的哪個部分？","有什麼事，是你最近才終於想通的？","如果明天不用工作，你會怎麼過？","最想住住看的一座城市？","你覺得自己是哪一種天氣？","最能代表你的一首歌？","有什麼東西，你一直捨不得丟？","最近在偷偷努力什麼？","讓你最有安全感的地方是哪裡？","如果可以重新選一個職業，你會選什麼？"]},
+{k:"大家",j:"みんな",q:["在座的人裡，你今年最想謝謝誰？","說說你對在座某個人的第一印象。","最想跟在座的誰一起去旅行？","說一件你覺得右手邊那個人很厲害的事。","在座的人裡，誰最像你的家人？","今年和在座的人一起的回憶，最難忘的是哪一個？","如果我們一起開一間店，要開什麼店？","在座誰最適合當隊長？為什麼？","幫左手邊的人取一個 2027 年的新綽號。","你覺得在座誰明年會最有變化？","用一個詞形容今晚。","給在座的大家一句 2027 年的祝福。","在座有誰，是你想再更認識一點的？","如果明年我們一起做一件事，你提議做什麼？","說一件大家可能不知道、關於你的事。","在座誰最常讓你笑？","分享一個你的私房景點或私房美食。","如果今晚的我們是一個樂團，團名叫什麼？","你覺得朋友之間最重要的是什麼？","明年跨年，希望我們在哪裡一起過？"]},
+{k:"好玩",j:"あそび",q:["如果中了一億，第一件事做什麼？","如果可以擁有一種超能力？","用一種動物形容你的 2026。","手機相簿最新的一張照片是什麼？給大家看。","你的手機桌布是什麼？為什麼？","如果可以和任何人吃一頓晚餐，你選誰？","你的拿手菜是什麼？","最近一次說謊是什麼時候？（可以不說實話）","如果人生有背景音樂，現在正在播哪首？","你最奇怪的一個小習慣？","如果可以穿越到任何一個時代？","用三個字形容坐你對面的人。","你最近搜尋過最奇怪的東西是什麼？","如果明天醒來變成一隻貓，第一件事做什麼？","你做過最衝動的一件事？","最想收到的生日禮物？","你會唱的第一首歌是什麼？哼兩句。","用一部電影形容今晚。","下一張由誰來抽？你指定，再說說為什麼。","最後一題：2027 年，你想成為什麼樣的人？"]}
+];
+const ALL=new Set([1,9,20,21,33,38,71,72,80,83,84,89,100]);
+const D=[];C.forEach(c=>c.q.forEach(q=>D.push({k:c.k,j:c.j,q,n:D.length+1,all:ALL.has(D.length+1)})));
+const $=i=>document.getElementById(i),K="cny2027-seen";
+let seen=new Set(),f="全部",cur=null,tm,room=null,me=Math.random().toString(36).slice(2),T=0,peers=0;
+let V={mode:"none",picks:[],n:0,flip:false};
+let R=1;try{R=Math.max(1,parseInt(localStorage.getItem("cny2027-round"))||1)}catch(e){}
+const saveR=()=>{try{localStorage.setItem("cny2027-round",R)}catch(e){}};
+let sd=20262027;const rng=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};
+const PERM=D.map(d=>d.n);for(let i=PERM.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[PERM[i],PERM[j]]=[PERM[j],PERM[i]]}
+const roundPicks=r=>[0,1,2].map(i=>PERM[((r-1)*3+i)%PERM.length]);
+try{seen=new Set(JSON.parse(localStorage.getItem(K)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify([...seen]))}catch(e){}};
+const pad=n=>String(n).padStart(3,"0");
+const bar=$("bar");
+["全部",...C.map(c=>c.k)].forEach(k=>{const b=document.createElement("button");b.className="chip";b.textContent=k;b.setAttribute("aria-pressed",k===f);b.onclick=()=>{f=k;bar.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()};bar.insertBefore(b,$("draw"))});
+const list=()=>D.filter(d=>f==="全部"||d.k===f);
+function render(){
+const L=list();
+$("grid").innerHTML=L.map(d=>`<button class="back${seen.has(d.n)?" seen":""}" data-n="${d.n}" aria-label="第 ${d.n} 張"><span class="t">2027</span><span class="n">${d.n}</span><span class="k">${d.j}</span></button>`).join("");
+const s=L.filter(d=>seen.has(d.n)).length;
+$("count").innerHTML=`已翻開 ${s} / ${L.length} 張 <button id="reset">全部蓋回</button> <span id="live"></span>`;rd();
+$("reset").onclick=()=>{seen.clear();save();R=1;saveR();set({mode:"none"})};
+live();
+}
+function live(){const l=$("live");if(l)l.textContent=room?` · 同步中，${peers} 人在線`:""}
+const deck=$("deck");deck.innerHTML=Array.from({length:7},(_,i)=>`<div class="mini" style="--x:${(i%2?1:-1)*(30+i*6)}px;--r:${(i%2?1:-1)*(4+i)}deg;animation-delay:${i*-0.13}s">2027</div>`).join("");
+/* show the view state on this screen */
+let shownKey="";
+function show(anim){
+const key=JSON.stringify(V);if(key===shownKey)return;shownKey=key;
+clearTimeout(tm);const sh=$("sh"),th=$("three"),ov=$("ov"),c=$("card");
+if(V.mode==="none"){sh.classList.remove("on");ov.classList.remove("on");cur=null}
+if(V.mode==="three"){
+ov.classList.remove("on");sh.classList.add("on");th.classList.remove("on");$("again").hidden=true;
+const deal=()=>{deck.classList.remove("go");deck.style.display="none";
+th.innerHTML=V.picks.map((n,i)=>{const d=D[n-1];return`<button class="pick" data-n="${d.n}" style="animation-delay:${i*.15}s" aria-label="第 ${d.n} 張"><span class="t">2027</span><span class="n">${d.n}</span><span class="k">${d.j}</span></button>`}).join("");
+th.classList.add("on");$("msg").textContent=(V.r?`第 ${V.r} 輪 · `:"")+"選一張吧  一枚選んでね";$("again").hidden=false};
+if(anim){deck.style.display="";deck.classList.add("go");$("msg").textContent="シャッフル中…  洗牌中";tm=setTimeout(deal,1600)}else deal();
+}
+if(V.mode==="card"){
+const d=D[V.n-1];sh.classList.remove("on");
+if(!cur||cur.n!==d.n){cur=d;c.style.transition="none";c.classList.remove("flip");void c.offsetWidth;c.style.transition="";
+$("bn").textContent=d.n;$("cat").innerHTML=`<i>${d.j}</i>${d.k}`;$("q").textContent=d.q;$("fn").textContent="No. "+pad(d.n);$("all").style.display=d.all?"grid":"none";$("ff").classList.toggle("allc",d.all)}
+ov.classList.add("on");c.classList.toggle("flip",V.flip);
+}
+}
+/* change state here and tell everyone */
+function set(v){V={mode:"none",picks:[],n:0,flip:false,r:0,...v};T=Date.now();show(V.mode==="three");render();send()}
+function snap(){return{v:V,seen:[...seen],t:T,id:me}}
+function send(){if(!room)return;const x=snap();room.presence({s:x}).catch(()=>{});room.emit("sync",x).catch(()=>{});}
+function hear(x){
+if(!x||typeof x!=="object"||x.id===me||!(+x.t>T))return;
+const v=x.v||{},ok=n=>Number.isInteger(n)&&n>=1&&n<=100;
+const nv={mode:["none","three","card"].includes(v.mode)?v.mode:"none",picks:(Array.isArray(v.picks)?v.picks:[]).filter(ok).slice(0,3),n:ok(v.n)?v.n:0,flip:!!v.flip,r:Number.isInteger(v.r)?v.r:0};
+if(nv.mode==="card"&&!nv.n)nv.mode="none";if(nv.mode==="three"&&!nv.picks.length)nv.mode="none";
+const fresh=Date.now()-x.t<4000;
+T=+x.t;V=nv;seen=new Set((Array.isArray(x.seen)?x.seen:[]).filter(ok));save();show(fresh&&nv.mode==="three");render();
+}
+function shuffle(){const r=R;R++;saveR();set({mode:"three",picks:roundPicks(r),r})}
+function rd(){const e=$("rd");if(e)e.textContent=R}
+const open=d=>set({mode:"card",n:d.n,flip:false});
+function flip(){if(V.mode==="card"&&!V.flip){seen.add(V.n);save();set({mode:"card",n:V.n,flip:true})}}
+const close=()=>set({mode:"none"});
+$("grid").onclick=e=>{const b=e.target.closest(".back");if(b)open(D[b.dataset.n-1])};
+$("three").onclick=e=>{const b=e.target.closest(".pick");if(b){open(D[b.dataset.n-1]);setTimeout(flip,350)}};
+$("card").onclick=flip;
+$("card").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+$("draw").onclick=shuffle;$("next").onclick=shuffle;$("again").onclick=shuffle;
+$("close").onclick=close;
+$("fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$("rm").onclick=()=>{R=Math.max(1,R-1);saveR();rd()};$("rp").onclick=()=>{R++;saveR();rd()};
+$("ov").onclick=e=>{if(e.target===$("ov"))close()};
+$("sh").onclick=e=>{if(e.target===$("sh"))close()};
+addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+render();
+(async()=>{try{
+const r=await window.claude?.use?.("room");if(!r)return;room=r;
+r.on("sync",m=>hear(m.data));
+r.onPeers(ch=>{const L=(ch.peers||[]).filter(p=>p.kind==="viewer");peers=Math.max(1,L.length);live();L.forEach(p=>{if(!p.sameTab)hear(p.presence?.s)});if(ch.joined?.some(p=>!p.isMe))send()});
+send();live();
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
